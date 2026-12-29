@@ -1,0 +1,12 @@
+target/
+cache/
+projects/
+sounds/
+settings.json
+names.json
+places.json
+*.exe
+*.dll
+*.dlmod
+*.part
+__pycache__/

@@ -1,0 +1,147 @@
+﻿HOW TO MOD A WEAPON WITH DEADLOCKED MOD STUDIO
+==============================================
+
+Steps 1 to 5 were tried out for this guide on December 29, 2026: the Magma Cannon
+was copied out, puffed up, painted pink and put in the game. It showed in Ratchet's
+hand on Catacrom Four and, as the Mega Vulcan Cannon, on Stygia.
+
+
+WHAT YOU NEED
+-------------
+Needed:
+  Deadlocked Mod Studio
+  The built game               set up from your own disc
+  Python 3                     Mod Studio runs the game's own tools with it
+
+Only for some jobs:
+  A paint program              To repaint a weapon. It must keep see-through parts of a
+                               .png: Paint.NET, GIMP and Krita are free and do.
+  Blender 3.6 or newer         To really remodel a weapon. Free.
+  LLVM and C++ build tools     For code mods and the live link.
+  A sound program              To make .wav files, such as Audacity (free).
+
+"Get dependencies.cmd" in Mod Studio's folder downloads Python, LLVM, the build tools and
+Blender for you. It asks before each one.
+To check a PC: Mod Studio, Settings tab, "Check this PC". It names what is missing.
+
+
+WEAPON NUMBERS
+--------------
+The game has numbers, not names. The normal and the Mega version of a weapon are the same
+model, so one change does both. Read from the running game:
+
+  4244   Dual Vipers              Mega: Dual Raptors
+  4231   Magma Cannon             Mega: Vulcan Cannon
+  6244   The Arbiter              Mega: The Silencer
+  4246   Fusion Rifle             Mega: Anti-Matter Rifle
+  8340   Hunter Mine Launcher     Mega: Stalker Mine Launcher
+  4234   B6-Obliterator           Mega: B11-Vaporizer
+  4261   Holoshield Launcher      Mega: Omni-shield Launcher
+  9458   Miniturret Launcher      Mega: Quasar Turret Launcher
+  9747   The Harbinger            Mega: SuperNova
+  8454   Scorpion Flail           Mega: Leviathan Flail
+  9210   OmniWrench
+
+Shots, mines, turrets and shields are separate models with numbers of their own.
+
+
+STEP 1 - COPY THE WEAPON OUT OF THE GAME
+----------------------------------------
+1. Open Mod Studio, Models tab, "Characters and objects".
+2. Pick a level. Any campaign level will do: all of them hold all the weapons.
+3. Type the number in the search box, for example 4231, and click the weapon.
+4. "Your name for it": type its name. It then shows everywhere in Mod Studio.
+5. "Project name": type a name, such as My Magma Cannon.
+6. Press "Make a project". Wait for the tick at the bottom.
+
+Your copy is a folder in Mod Studio's own folder, under projects:
+  level_01\mobys\moby_4231\moby_4231.gltf    the model (with its .bin file)
+  level_01\textures\*.png                    its pictures
+The level's number is the one you picked. The game's own files are never changed.
+
+
+STEP 2 - CHANGE ITS SHAPE (no Blender needed)
+---------------------------------------------
+1. Move the sliders on the right: Length, Width, Height, Puff up.
+2. "Only bone" changes one part, such as the barrel. A red cross marks the part.
+3. Press "Save shape". "Undo all" brings the game's own shape back.
+
+Start small. Ratchet's hands stay where they are, so a very large weapon goes through him.
+
+
+STEP 3 - REPAINT IT
+-------------------
+1. Press "Paint its pictures". The folder with its .png files opens.
+2. Paint them and save under the SAME name, as .png.
+   Keep the see-through parts see-through, and keep the picture's proportions.
+3. Go on with step 4.
+
+Which picture is where? Tick "Ray test" and click the weapon: the line below names it.
+If your paint does not show, press "Put it in the game" again: it reads the files each time.
+
+
+STEP 4 - PUT IT IN THE GAME
+---------------------------
+1. Press "Put it in the game". The model is checked first.
+   When it is refused, the lines at the bottom say why.
+2. It goes to every level at once, split screen too.
+3. If the game is open with the live link on, it changes at once. If not, start the game.
+
+Press it again after each change. Your pack is replaced, not added twice.
+
+
+STEP 5 - LOOK AT IT
+-------------------
+Press "Play this level", and take the weapon: tap Triangle, or hold Triangle and choose.
+You must have the weapon. The Dual Vipers and the Magma Cannon are there from the start.
+
+
+REMODEL IT IN BLENDER
+---------------------
+These steps have not been tried yet.
+1. Install Blender. In Mod Studio's Blender tab: "Choose Blender", "Install the add-on".
+2. "Open in Blender" beside your project.
+3. Change the model. The rules:
+     - do not add, remove or rename bones
+     - each point hangs on at most four bones
+     - new points must be weighted to a bone, or they stay behind
+     - keep the materials' names: they join the model to its pictures
+4. Press N in the 3D view, Deadlocked tab, "Send to the game".
+
+
+ITS SOUNDS
+----------
+1. Sounds tab, "Play and collect sounds". Fire the weapon in the game, then close it.
+2. Find the sound in the list (click to listen) and give it a name.
+3. "Choose my sound" (a .wav about as long), then "Put my sound in the game".
+4. Start the game again: sounds are read at the start.
+
+
+ITS LEVEL AND AMMO
+------------------
+Live game tab, with the game open and the live link on: choose the weapon, set the level and
+the shots, "Set weapon". Only for weapons you already have.
+Endless ammo and faster weapon XP are code mods: Code mods tab, or ~ in the game, Mods.
+
+
+SWITCH IT OFF, REMOVE IT, SHARE IT
+----------------------------------
+Packs tab: the tick switches it off and keeps it. "Remove" deletes the pack, not your project.
+When two packs change the same weapon, the higher one wins.
+Share tab: "Save as .dlmod" for a friend. A weapon you only stretched still holds the game's own
+art, which is not yours to publish: share what you made yourself.
+
+
+WHAT CANNOT BE DONE
+-------------------
+- No new weapons: a new model takes the place of one that is there.
+- Mod Studio cannot change damage or rate of fire. That needs a code mod you write yourself.
+- The weapon's icon on the screen is not in the Textures list.
+
+
+IF IT GOES WRONG
+----------------
+Nothing changed      Packs tab: is it ticked, and is another pack above it?
+Model refused        The number of bones changed, or a picture has other proportions.
+The dot is orange    Close the game, tick "studio bridge" on the Code mods tab, play again.
+Game will not start  Take the ticks away on Packs and Code mods, then put them back one by one.

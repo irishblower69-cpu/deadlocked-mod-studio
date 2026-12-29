@@ -1,0 +1,386 @@
+THE GAME'S RENDER AND DEBUG TOOL
+Ratchet: Deadlocked on PC. What every line, switch and button in it does.
+
+HOW TO OPEN IT
+  F3          Shows and hides the panel, in the top left corner while you play.
+              (Also: press ~, open the Developer tab, turn on "Debug overlay".)
+  F5          Pause or go on.
+  F6          Run one tick of the game (1/60 second), then pause again.
+  F7 / F8     Slower / faster: 1/2, 1/4, 1/8 and 1/16 speed.
+  F12         Take a screenshot.
+  Ctrl+F3     Start or stop a diagnostics recording.
+  Keys can be changed: ~, Controls tab, Hotkeys.
+  Click a brown bar to fold a section open or closed.
+
+THE TOP OF THE PANEL
+  Yellow line       The game, the level, the tick (the game's own clock),
+                    tps = ticks a second (60 is full speed),
+                    fps = pictures a second.
+  pause, step, speed   The same as F5, F6, F7 and F8.
+  screenshot        Saves the picture, with this panel in it.
+  dump frames       Writes numbers about every frame to openrac_frames.jsonl
+                    until you turn it off. Only useful for looking into a fault.
+  record diagnostics   Records how smoothly the game runs and makes a report.
+
+
+1. FRAME: HOW FAST THE GAME RUNS, AND WHAT TAKES THE TIME
+  frame ... average, worst   Time for one picture. 16.7 ms is 60 a second.
+                    A much higher "worst" is a stutter you can feel.
+  Two graphs        The last 240 frames, and the game's own time for each tick.
+                    A spike is a stutter.
+  game tick         The game's own code: enemies, weapons, rules.
+  scene read from memory   Reading where everything stands.
+  blend between ticks   Smooth movement for pictures between two ticks.
+  render submission (CPU)   The processor's work to order the picture.
+  GPU               The graphics card's work for the picture.
+  present + overlay   Showing the picture, and drawing this panel.
+  swap and frame pacing   Waiting for the screen.
+  wait for the next tick   Spare time. More is better.
+  Biggest number = what slows the game down.
+
+
+2. RENDERER: WHAT DRAWS THE PICTURE
+  Photo mode        Stops the game and lets you move the camera for a photo.
+  Name of the card  What draws the game. Green "hardware renderer" is right.
+                    Red means that no graphics card is used: very slow.
+  draw calls        Orders sent to the card for one picture. Fewer is faster.
+  triangles         Triangles drawn in one picture.
+  texture uploads   Pictures sent to the card just now. Many = a short stutter.
+  program changes, framebuffer binds   How often the card switched its work.
+
+  THE LIST OF PASSES: the functions that draw each part of the game.
+  Take the tick out of "on" and that part is no longer drawn. Nothing breaks:
+  tick it again and it is back.
+    hud (before the world)   Flat pictures behind the world, such as menus.
+    sky               The sky.
+    sky sprites       Stars, suns and glows in the sky.
+    terrain           The ground and the fixed walls.
+    ties              Buildings and other big fixed pieces.
+    liquids           Water, lava and the like. "not drawn" = none here.
+                      If you can see that water is missing, look in the log
+                      for "Deadlocked water": it now says so, and why.
+    shrubs            Plants and small scenery.
+    ratchet shadows   Ratchet's own shadow.
+    mobys             Everything alive or that moves: Ratchet, bots, enemies,
+                      weapons, crates, vehicles, doors.
+    animated props    Moving pieces added by an editor. Normally 0.
+    More rows below them, such as effects (shots, explosions, smoke) and the
+    hud (health, ammo, bolts), work the same way.
+  Columns:
+    draws, triangles   How much work that part is.
+    CPU ms, GPU ms    How long it takes. "-" = the card's time is not measured,
+                      and that is what it shows for most rows on your PC.
+  Useful: hide "terrain" and "ties" to see enemies behind walls. If the game
+  becomes much faster without a part, that part is what costs the speed.
+
+  wireframe           Draws only the edges of all triangles.
+  Render optimisations   Each speed trick has a switch. They are for finding
+                      faults: if a picture fault goes away when one is off,
+                      that trick causes it. Leave them alone otherwise.
+                      "all back to default" puts everything right again.
+                      The full list is at the end of this file.
+  window, picture, frame buffer   Sizes in pixels.
+  GL textures, texture pool   Pictures held on the card, and their size.
+  shader programs     The card's small programs, and how many are used now.
+  2D path, quads, strips, layers   Counts of flat pictures and effects.
+
+
+3. MEMORY: THE GAME'S MEMORY
+  host process        Memory the whole program uses on your PC.
+  game memory         The PlayStation 2's 32 MB, and how much is filled.
+  The coloured map    Each little box is a piece of that memory. Green = used,
+                      orange = changing right now, dark = empty.
+                      Click a box to look at what is in it.
+  memory viewer       Shows the bytes at an address, as text or as numbers.
+  write memory to a file   Saves all 32 MB as ram_TICK.bin.
+
+
+4. MOBYS: EVERY LIVE OBJECT IN THE LEVEL
+  near the hero, radius   Lists only what is close to Ratchet.
+  labels in the picture   Writes each object's class number on it, in the game.
+                      THIS IS HOW YOU FIND A CHARACTER'S NUMBER for modding.
+                      Ratchet's model is 9207.
+  click picks         Click something in the game to select it.
+  Columns of the list:
+    address           Where the object is in memory.
+    class             Which kind of object it is. Same number = same model.
+    state             What it is doing, as the game counts it.
+    mode              Its switches, such as hidden or no shadow.
+    anim              Which animation it plays, and the frame.
+    position          Where it stands: X, Y, Z (Z is up).
+    dist              How far it is from Ratchet.
+    update            The game function that runs it.
+  Click a row to open that object's own window with all its details.
+  NOT WORKING IN DEADLOCKED YET, as I saw it in DreadZone Station:
+    "update" shows only "-", so it does not name the function.
+    The tool does not know which object is Ratchet ("no hero"), so "near the
+    hero" lists everything and "dist" stays 0.
+
+
+5. GAME: WHAT THE GAME IS DOING
+  level, tick         Where you are and the game's clock.
+  camera, forward, fov, fog   Where the camera is, where it looks, how wide it
+                      sees, and the fog's colour and distance.
+  pad, left stick, right stick   The buttons and sticks as the game sees them.
+                      128 128 = the stick is in the middle.
+  no function without C was called   Green = good: every game function that ran
+                      is in this build. Red lists the ones that are missing and
+                      how often the game asked for them.
+  give everything, full health, go there   Cheats. They only show up in games
+                      that support them here, and I did not see them in
+                      Deadlocked. Mod Studio's Live game tab does this instead.
+  probes              Extra switches that write more to the game's log.
+
+
+6. SHADERS: THE GRAPHICS CARD'S SMALL PROGRAMS
+  Each row            Its number, its name, if it is ready, how often it was
+                      used in this picture.
+  linked              Ready. "NOT linked" in red = broken, and part of the
+                      picture will be missing.
+  reload              Reads that program again after you changed its file.
+  reload all from disk   The same for all of them.
+
+
+THE OTHER TOOLS IN THE DEVELOPER TAB (press ~)
+  Moby picker         Click anything in the game to see what it is: its class
+                      number, picture name and place. Works without F3.
+  Object viewer       Shows the picked object on its own: turn it, see its
+                      bones, and add lights to it.
+                        Show bones, Frame object (F)
+                        Add point light, Add spot light, Save profile
+  Meat Proxy Review   A list of saved views, made for the first Ratchet &
+                      Clank. Not useful in Deadlocked.
+  Texture pack        Shows or hides a texture pack, to compare.
+  Load PCSX2 pack in background, Precache PCSX2 pack
+                      How such a pack is read. From the next start.
+  Level select        Goes to another level.
+  Keep paused         The game stays paused when the menu closes.
+  Step one tick, Speed   As F6, F7 and F8.
+  Screenshot          As F12, once the menu has closed.
+  Gameplay recording, Recording length
+                      Records while you play, to catch a stutter.
+  Graphics sweep      Stand still: it tries the graphics settings one by one
+                      and measures what each costs.
+  Simulate slow CPU   Makes your PC act slower, to test. Turn it off after.
+
+
+EVERY RENDER OPTIMISATION
+Under Renderer, "Render optimisations". These are the program's own words, so
+they are technical. You never need to change them to play.
+
+  registry-selftest
+      draws nothing: the entry the registry's and the equivalence
+      harness's tests switch
+  vk-draw-clock
+      the Vulkan draw takes its two clock reads only while the debug tools
+      measure
+  vk-state-skip
+      Vulkan dynamic state and binds recorded only when they differ from
+      the last recorded
+  static-buffers-device-local
+      a static GL buffer of 64 KiB or more goes into device memory at
+      once, and its CPU copy goes
+  static-buffers-force-staging
+      with static-buffers-device-local: the staging copy into memory the
+      CPU cannot see, always
+  texture-prepare
+      a level's textures created, uploaded and mipped at its load instead
+      of at their first draw
+  vk-draw-cache
+      the Vulkan draw finds its pipeline and descriptor set by fixed keys,
+      with no heap allocation
+  gpu-resident-instances
+      static instances kept in device memory: a view's GPU batch sends
+      planes, PVS and a group
+  shadow-static-cache
+      a sun cascade's static casters drawn again only when its key
+      changes, else copied
+  present-single-copy
+      the picture's copy into the window and the window's into the screen
+      become one blit
+  vk-tight-sync
+      Vulkan barriers name the stages they order, and only the copy to the
+      screen waits for it
+  pipeline-prewarm
+      the pipelines of earlier runs made again on a worker once their
+      program links, not at a draw
+  present-timing
+      Vulkan presents numbered and waited on, latest-ready mode, the pacer
+      told when they showed
+  vk-extended-dynamic-state
+      cull, front face, depth and stencil state recorded by the draw, not
+      baked into the pipeline
+  moby-pose-in-place
+      the mobys regrouped only when they change, their poses written in
+      place between ticks
+  shadow-atlas-discard
+      the shadow atlas pass neither loads nor stores its unsampled colour
+      and its stencil
+  spirv-disk-cache
+      what glslang made of each program kept on disk, so a warm start and
+      a level load compile none
+  vk-persistent-descriptors
+      descriptor sets of textures, samplers and the frame's ring kept
+      across frames, not made anew
+  vk-last-pipeline
+      a program's last pipeline taken again when its whole key is the
+      same, before any hashing
+  vk-sampled-image-reuse
+      graphics draws reuse resolved sampled images when the allocation,
+      mip levels and sampler match
+  vk-material-record-fast-path
+      native material pages skip unnecessary capacity probes and hash
+      packed record words in pairs
+  shadow-draw-cache
+      static shadow geometry and material ranges prepared once, with live
+      visibility and instances
+  shadow-scroll-reuse
+      retain static cascade depth between frames when scrolling shadows
+      are enabled
+  motion-blur-fast-path
+      unrolled jump flood and direct reconstruction input, with identical
+      output pixels
+  fsr-motion-batch
+      FSR's object motion drawn in batches from one pose buffer, not one
+      draw per object
+  moby-glow-skip
+      the mobys' two glow draws leave out primitives with no glow packet
+      vertex, all discarded
+  gtao-direct-depth
+      GTAO's colour composite samples the prepass's own depth instead of a
+      copy of it
+  vk-buffer-direct-fill
+      supplied buffer bytes initialise the CPU mirror without a preceding
+      zero fill
+  fsr-palette-reuse
+      joint history keeps its allocation and skips unchanged palettes
+  water-step-barriers
+      adjacent water substeps share one dependency instead of recording
+      duplicate barriers
+  fsr-object-history-reuse
+      surviving displayed objects retain their history nodes; vanished
+      identities are erased
+  fsr-float16
+      vendor FP16 history filtering; incomplete pyramids and temporal
+      state remain FP32
+  shadow-frame-reuse
+      early lighting reuses the current frame's shadows already prepared
+      for atmosphere
+  shadow-dry-shaders
+      dry shadow casters use vertex shaders without water deformation
+  motion-blur-unique-seeds
+      motion blur tests each propagated source once per receiver
+  motion-blur-setup-reuse
+      motion blur retains unchanged flood uniforms and avoids setup-only
+      program switches
+  shadow-geometry-cull
+      opaque terrain rejects conservative geometry bounds outside the
+      shadow map
+  effect-quad-shader
+      ordinary effect quads use a material-approved shader without water
+      machinery
+  effect-setup-reuse
+      effect materials bind unchanged atmosphere and water state once per
+      pass
+  water-mesh-reuse
+      water reuses rest-height candidates and unchanged subdivision
+      topology
+  effect-strip-shader
+      undeformed surface-zero strips use the material-approved plain
+      shader
+  shadow-static-geometry-cull
+      reject off-map ranges of single-instance rigid static shadow casters
+  agx-direct-output
+      apply the unchanged per-pixel AgX curve directly to RGBA8 storage
+      without a snapshot copy
+  prepass-rigid
+      specialise approved static dry prepass shaders and skip empty
+      material groups
+  effect-static-controls
+      compile effect-only texture/fog/coverage controls out of particle
+      shaders
+  water-local-shader
+      compile the legacy full-domain water sampler out of local-window
+      runtime shaders
+  vk-draw-uniform
+      carry an opted-in vertex draw integer without reuploading the
+      default uniform block
+  shader-float16
+      audited local FP16 arithmetic on enabled Vulkan devices; shader
+      interfaces remain FP32
+  camera-visibility-reuse
+      depth and colour share GPU visibility for unchanged instances in the
+      same recording
+  shadow-depth-only
+      the shadow atlas and its caches are float depth alone, without a
+      colour or stencil attachment
+  fsr-reactive-r8
+      FSR's reactive mask is a one-channel R8 image instead of RGBA8, a
+      quarter of its bytes
+  msaa-pass-resolve
+      a blit resolving a whole multisampled colour is the pass's resolve
+      attachment, not a copy reading the samples back
+  motion-blur-adaptive-samples
+      the blur's gather takes two samples a display pixel of trail (at
+      least 8), at most its sample count
+  attachment-untouched
+      a colour or depth attachment no draw or clear of a pass touches is
+      neither loaded nor stored (load/store op none)
+  pass-render-area
+      a Vulkan pass's render area is the rectangle its draws and clears
+      touch, cleared rather than loaded when it began so
+  overwrite-discard
+      the temporal and blur targets a full-screen draw overwrites whole
+      are let go before it, so not loaded
+  probe-fast-blended
+      blended passes (static and mobys) read the best probe volume without
+      its depth test and filter shadows with four taps
+  vk-pipeline-library
+      a pipeline first needed mid-frame is linked from shader parts made
+      on a worker, then replaced
+  gl-state-warmup
+      each OpenGL state a program was drawn in is drawn once into a
+      private target at a level's load
+  opaque-depth-gequal
+      opaque colour over the reused prepass depth tests GEQUAL, which
+      keeps Adreno's low-resolution Z on
+  vertex-position-stream
+      a level's vertex positions are read from a tight buffer of their
+      own, 12 bytes a vertex instead of 72
+  shadow-far-alternate
+      the sun's cascades 1 to 3 are drawn every other frame, 1 and the far
+      two in turn, while their receivers fit
+  motion-blur-half-flood
+      the blur's jump flood runs on a half-resolution seed grid, a quarter
+      of its pixels in every pass
+  vk-program-keep
+      a deleted program's modules, layouts and pipelines are kept for the
+      next link of the same shaders
+  water-mesh-coarse
+      Enhanced water is subdivided to one unit instead of half a unit, a
+      quarter of the triangles
+  water-strip-cull
+      an Enhanced water strip whose box, four units larger for the waves,
+      is outside the view is not drawn
+  early-lighting-quarter
+      Normal Early Lit cache quality gathers GI and cascade shadows once
+      per 4x4 pixels instead of 2x2
+  blended-early-light
+      the static blended passes read the early lighting of the nearest
+      cached opaque surface instead of probe GI
+  shadow-far-quarter
+      with shadow-far-alternate, one far sun cascade a frame: 1 every
+      other frame, 2 and 3 every fourth
+  probe-selection-direct-depth
+      probe selection samples the single-sample depth-only prepass without
+      a copy
+  blur-only-skip-inputs
+      motion-blur-only frames omit float depth and unused pre-particle
+      colour copies
+  vk-pass-tape
+      a deferred Vulkan pass's commands are kept on the CPU and recorded
+      into the frame's buffer at its end, not run from a secondary buffer
+      (keeps Adreno's low-resolution Z on before Adreno 650)
+  vk-draw-check-reuse
+      a Vulkan draw with the same pass, attachments and attachment use as
+      the last checked one skips the check of the pass's declaration

@@ -1,0 +1,19 @@
+[package]
+name = "deadlocked-mod-studio"
+version = "0.1.0"
+edition = "2021"
+description = "One desktop app to look at, change and test Ratchet: Deadlocked's characters, textures, sounds and mods on the PC port"
+
+[dependencies]
+eframe = "0.31"
+rfd = "0.15"
+serde_json = { version = "1", features = ["preserve_order"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "dds", "bmp", "tga"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+opt-level = 3
+strip = true
+
+[profile.dev]
+opt-level = 1

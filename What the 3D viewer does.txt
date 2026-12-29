@@ -1,0 +1,66 @@
+WHAT THE 3D VIEWER DOES
+Deadlocked Mod Studio, Models tab
+
+The viewer draws one of the game's models so you can look at it from all sides,
+check it, and change its shape. Looking never changes the game or your files.
+
+MOUSE
+  Left button, drag          Turn around the model.
+  Right button, drag         Move the view sideways, up and down.
+  Shift + left button, drag  The same as the right button.
+  Wheel                      Closer or farther away.
+  Double click               Put the whole model back in the middle.
+
+VIEW BUTTONS (above the picture)
+  Fit      Puts the whole model back in the middle, at a good distance.
+  Front    Looks at the model from the front.
+  Side     Looks at it from its side.
+  Top      Looks down on it.
+
+SHOW SWITCHES
+  Pictures    The model's textures. Off: the bare shape.
+  Colours     The colours stored in the model's own points. Mostly used by
+              collision and the sky.
+  Light       Shading, so that round parts look round.
+  Wires       The edge of each triangle, in light blue.
+  Bones       The skeleton: white crosses are joints, yellow lines join them.
+  Floor grid  A floor below the model, to judge its size.
+  Colour box  The colour behind the model.
+
+RAY TEST
+  Switch it on and click the model. It tells you what the line from your eye
+  met first:
+    X, Y, Z    the exact place
+    away       how far that is
+    slope      0 is flat like a floor, 90 is upright like a wall
+    picture    the name of the texture there; find it on the Textures tab
+  On the Level maps tab a click always does this, and the numbers are the
+  game's own places.
+
+SHAPE (only for your own copies: press "Make a project" first)
+  Length, Width, Height   Stretch the model, measured from its feet.
+  Puff up                 Like a balloon. Below zero makes it thinner.
+  Only bone               Changes just the part that hangs on one bone, in its
+                          own place. Only bones that move something are listed.
+  Save shape              Writes the change into your project.
+  Undo all                The project gets the game's own shape back.
+
+  The bones stay where they are, so a very long or wide body bends oddly when
+  it moves. Small changes, or changes to one bone, look best.
+
+PUT IT IN THE GAME
+  Put it in the game      Checks it, adds it to your packs. A running game with
+                          the live link shows it at once.
+  Paint its pictures      Opens the folder with its textures.
+  Open in Blender         For real changes to the model.
+  Close project           Back to looking at the game's own models.
+
+RATCHET IS IN PIECES
+  Body 9207, head 247322, helmet 247324. His eyes, eyelids and some armour
+  pieces have the numbers between 247312 and 247323.
+
+WHAT IT DOES NOT DO
+  It does not play the game's animations. Models stand in the pose they are
+  stored in, often with the arms out. That is normal.
+  It does not show glass, glow and metal shine, so some parts look plainer
+  than in the game.
